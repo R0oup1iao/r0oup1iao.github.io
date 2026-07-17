@@ -1,0 +1,30 @@
+---
+// 导航项：按需增删
+const nav = [
+  { href: '/', label: '首页' },
+  { href: '/about', label: '关于' },
+];
+const path = Astro.url.pathname;
+---
+<header class="site-header">
+  <div class="container header-inner">
+    <!-- 改成你的博客名 -->
+    <a href="/" class="site-title">我的博客</a>
+    <nav class="site-nav">
+      {nav.map((item) => (
+        <a href={item.href} class={path === item.href ? 'active' : ''}>{item.label}</a>
+      ))}
+      <button id="theme-toggle" class="theme-toggle" aria-label="切换明暗主题">🌓</button>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const btn = document.getElementById('theme-toggle');
+  btn?.addEventListener('click', () => {
+    const cur = document.documentElement.getAttribute('data-theme');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+  });
+</script>
