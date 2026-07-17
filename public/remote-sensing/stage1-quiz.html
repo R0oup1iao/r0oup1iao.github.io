@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>阶段一 · 概念小测验</title>
+<style>
+  :root{
+    --bg:#f7f9fc; --card:#ffffff; --ink:#1f2933; --sub:#52606d;
+    --line:#e4e7eb; --accent:#1f6feb; --ok:#0f9d58; --no:#d93025;
+    --soft:#eef4ff; --warn:#b26a00;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    line-height:1.65;padding:28px 16px 64px}
+  .wrap{max-width:840px;margin:0 auto}
+  header{background:linear-gradient(135deg,#1f6feb,#3b8eff);color:#fff;
+    border-radius:16px;padding:22px 26px;box-shadow:0 6px 20px rgba(31,111,235,.18)}
+  header h1{margin:0 0 4px;font-size:24px}
+  header p{margin:0;opacity:.92;font-size:14px}
+  .bar{display:flex;gap:10px;align-items:center;margin:18px 0 8px;flex-wrap:wrap}
+  .btn{border:none;background:var(--accent);color:#fff;font-size:14px;
+    padding:9px 18px;border-radius:9px;cursor:pointer;font-weight:600;transition:.15s}
+  .btn:hover{filter:brightness(1.08)}
+  .btn.ghost{background:#fff;color:var(--accent);border:1px solid var(--accent)}
+  .score{font-size:14px;color:var(--sub);margin-left:auto}
+  .score b{color:var(--accent);font-size:17px}
+  .q{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:18px 20px;margin:14px 0;box-shadow:0 2px 8px rgba(16,24,40,.04)}
+  .q h3{margin:0 0 12px;font-size:16px;display:flex;gap:8px;align-items:flex-start}
+  .q .no{background:var(--soft);color:var(--accent);font-size:13px;
+    font-weight:700;min-width:26px;height:26px;border-radius:7px;display:flex;
+    align-items:center;justify-content:center;flex:0 0 auto;margin-top:1px}
+  .tag{font-size:11px;padding:2px 8px;border-radius:6px;font-weight:600;white-space:nowrap}
+  .t-mc{background:#e6f4ea;color:#0f7a3d}
+  .t-tf{background:#f3e8fd;color:#7b2fb5}
+  .opt{display:block;padding:9px 12px;border:1px solid var(--line);border-radius:9px;
+    margin:7px 0;cursor:pointer;transition:.12s;font-size:14.5px}
+  .opt:hover{border-color:var(--accent);background:var(--soft)}
+  .opt input{margin-right:9px;accent-color:var(--accent)}
+  .opt.correct{border-color:var(--ok);background:#e9f8ef}
+  .opt.wrong{border-color:var(--no);background:#fdecea}
+  .opt.chosen{border-color:var(--accent);background:var(--soft)}
+  .exp{display:none;margin-top:12px;padding:12px 14px;border-left:3px solid var(--accent);
+    background:var(--soft);border-radius:0 9px 9px 0;font-size:14px;color:var(--sub)}
+  .exp.show{display:block}
+  .exp b{color:var(--ink)}
+  .foot{margin-top:24px;font-size:12.5px;color:#9aa5b1;text-align:center}
+  .done{display:none;background:#e9f8ef;border:1px solid #b7e4c7;color:#0f7a3d;
+    border-radius:12px;padding:14px 18px;font-weight:600;margin:10px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>阶段一 · 概念小测验</h1>
+    <p>国产高分体系 · 波段光谱 · 校正与产品级别 · 植被指数 —— 共 10 题，覆盖前几节核心概念</p>
+  </header>
+
+  <div class="bar">
+    <button class="btn" onclick="grade()">批改打分</button>
+    <button class="btn ghost" onclick="revealAll()">看全部解析</button>
+    <button class="btn ghost" onclick="resetAll()">重置</button>
+    <span class="score" id="score">未作答</span>
+  </div>
+  <div class="done" id="done"></div>
+
+  <!-- Q1 -->
+  <div class="q" data-type="mc" data-ans="1">
+    <h3><span class="no">1</span>国产高分卫星中，搭载<b>宽幅相机（WFV）</b>、用于"普查"的是哪颗星？<span class="tag t-mc">选择</span></h3>
+    <label class="opt"><input type="radio" name="q1" value="0">GF-2（高分辨率，精细调查）</label>
+    <label class="opt"><input type="radio" name="q1" value="1">GF-1 / GF-6（16m 大幅宽，普查）</label>
+    <label class="opt"><input type="radio" name="q1" value="2">GF-5（高光谱 AHSI）</label>
+    <label class="opt"><input type="radio" name="q1" value="3">只有 GF-6 有 WFV，GF-1 没有</label>
+    <div class="exp">WFV = Wide Field of View（宽视场/宽幅相机），是 GF-1 与 GF-6 的主载荷（16m、大幅宽），定位"普查"。GF-2 用的是 PMS（全色+多光谱，分辨率更高、幅宽更小，定位"精细调查"）。GF-5 是 AHSI 高光谱。</div>
+  </div>
+
+  <!-- Q2 -->
+  <div class="q" data-type="mc" data-ans="1">
+    <h3><span class="no">2</span>相比 GF-1，GF-6 多光谱"多"了哪几类波段，使其在植被参数反演上更有优势？<span class="tag t-mc">选择</span></h3>
+    <label class="opt"><input type="radio" name="q2" value="0">全色 + 热红外</label>
+    <label class="opt"><input type="radio" name="q2" value="1">红边 ×2 + 黄 + 紫</label>
+    <label class="opt"><input type="radio" name="q2" value="2">短波红外（SWIR）</label>
+    <label class="opt"><input type="radio" name="q2" value="3">雷达（SAR）</label>
+    <div class="exp">GF-6 WFV 是 8 波段：在 GF-1 的蓝/绿/红/近红外 4 个基础上，增加了<b>紫、黄、红边 ×2</b>。其中<b>红边</b>对 LAI、叶绿素极其敏感，是参数反演的核心优势所在。GF 体系不含 SWIR 与 SAR。</div>
+  </div>
+
+  <!-- Q3 -->
+  <div class="q" data-type="mc" data-ans="1">
+    <h3><span class="no">3</span>拿到一份 <b>L1C</b> 光学产品后，通常还缺哪一步校正，才能用于定量反演？<span class="tag t-mc">选择</span></h3>
+    <label class="opt"><input type="radio" name="q3" value="0">正射校正（位置还很偏，没对齐地图）</label>
+    <label class="opt"><input type="radio" name="q3" value="1">大气校正（辐射仍停在 TOA，含大气影响）</label>
+    <label class="opt"><input type="radio" name="q3" value="2">两者都缺</label>
+    <label class="opt"><input type="radio" name="q3" value="3">都不缺，可直接用</label>
+    <div class="exp">正射校正和大气校正是<b>两条独立的轴</b>：几何轴（位置，RPC+DEM）和辐射轴（亮度，TOA→BOA）。L1C = Level 1C 已完成<b>几何轴</b>（已正射、已配准到地图），但辐射轴停在 <b>TOA（大气层顶反射率，仍带大气影响）</b>。所以要定量，一般只缺<b>大气校正</b>这一步。直接下 Sentinel-2 L2A 则连这步都省了。</div>
+  </div>
+
+  <!-- Q4 -->
+  <div class="q" data-type="mc" data-ans="0">
+    <h3><span class="no">4</span>关于 <b>L2A</b> 的命名，下列说法正确的是？<span class="tag t-mc">选择</span></h3>
+    <label class="opt"><input type="radio" name="q4" value="0">"2"=Level 2（反演地表/地球物理参数阶段），"A"=该阶段第 1 子级（A&lt;B&lt;C），产出 BOA 地表反射率</label>
+    <label class="opt"><input type="radio" name="q4" value="1">"2"=Level 2（大气校正阶段），产出 TOA 大气层顶反射率</label>
+    <label class="opt"><input type="radio" name="q4" value="2">"A"=地形精校正子级（类似 L1TP 的 T），产出辐射亮度</label>
+    <label class="opt"><input type="radio" name="q4" value="3">"2"=Level 2 表示原始码流，未经任何处理</label>
+    <div class="exp">"2"=<b>Level 2</b>（反演地表/地球物理参数阶段，0→1→2→3→4 处理逐步加深）；"A"=<b>该阶段第 1 子级</b>（同阶段内精细度 A&lt;B&lt;C，A 是第一步）；L2A 产出 <b>BOA</b>（Bottom-of-Atmosphere，地表反射率），即"2 级地表反射率产品"。</div>
+  </div>
+
+  <!-- Q5 -->
+  <div class="q" data-type="mc" data-ans="2">
+    <h3><span class="no">5</span>以下哪个<b>不是</b> CEOS / NASA 通用标准产品子级？<span class="tag t-mc">选择</span></h3>
+    <label class="opt"><input type="radio" name="q5" value="0">L1B（辐射定标到辐射亮度）</label>
+    <label class="opt"><input type="radio" name="q5" value="1">L2B（地表反射率上再反演 LAI 等参数）</label>
+    <label class="opt"><input type="radio" name="q5" value="2">L2C</label>
+    <label class="opt"><input type="radio" name="q5" value="3">L3（格网化 / 时序合成）</label>
+    <div class="exp">标准级别有 L0/L1/L2/L3/L4，子级有 A/B/C（T=地形精校正，如 Landsat 的 L1TP）。<b>L1A、L1B、L2B、L3、L4 都是真实存在的</b>，但 <b>L2C 不是通用标准子级</b>——个别机构可自定义，但 CEOS/NASA 没有标准 L2C。</div>
+  </div>
+
+  <!-- Q6 -->
+  <div class="q" data-type="mc" data-ans="1">
+    <h3><span class="no">6</span>关于国产高分体系的产品级别，下面哪个"<b>坑</b>"必须警惕？<span class="tag t-mc">选择</span></h3>
+    <label class="opt"><input type="radio" name="q6" value="0">所有国产高分的 L2 都是地表反射率</label>
+    <label class="opt"><input type="radio" name="q6" value="1">GF-5 高光谱(AHSI)的 L2 只是几何校正后的辐射亮度，不是地表反射率</label>
+    <label class="opt"><input type="radio" name="q6" value="2">L1C 一定没做正射校正</label>
+    <label class="opt"><input type="radio" name="q6" value="3">Sentinel-2 没有 L2A 产品</label>
+    <div class="exp">国际惯例（Sentinel-2 / GF-1·2·6 光学）下 L2 = 大气校正后的地表反射率；但<b>国产高分命名有差异</b>——例如 <b>GF-5 高光谱(AHSI) 的 L2 是"几何校正后的辐射亮度"，并不是地表反射率</b>。下载任何 GF 数据前，务必先看该卫星的产品说明，别默认"L2 就是地表反射率"。</div>
+  </div>
+
+  <!-- Q7 -->
+  <div class="q" data-type="mc" data-ans="0">
+    <h3><span class="no">7</span>关于 <b>NDVI</b> 及其"饱和"现象，下列说法正确的是？<span class="tag t-mc">选择</span></h3>
+    <label class="opt"><input type="radio" name="q7" value="0">NDVI=(NIR−Red)/(NIR+Red)；植被郁闭后冠层不再改变红/近红外比例，故高密度时趋于上限、对变化不敏感</label>
+    <label class="opt"><input type="radio" name="q7" value="1">NDVI=(Red−NIR)/(Red+NIR)；植被越密值越大、永不饱和</label>
+    <label class="opt"><input type="radio" name="q7" value="2">NDVI 用蓝、红波段计算，对叶绿素极敏感且不受密度影响</label>
+    <label class="opt"><input type="radio" name="q7" value="3">NDVI 在植被稀疏时饱和、茂密时最灵敏</label>
+    <div class="exp">公式：<b>NDVI = (NIR − Red) / (NIR + Red)</b>。饱和原因：当植被冠层郁闭（叶子层层叠叠）后，再增加 LAI 也几乎不再改变红光吸收与近红外反射的比例，NDVI 趋近上限、对变化不敏感——所以农作物/森林高密度期要改用对叶绿素更灵敏的红边指数（如 NDRE）。</div>
+  </div>
+
+  <!-- Q8 -->
+  <div class="q" data-type="mc" data-ans="2">
+    <h3><span class="no">8</span>对 <b>LAI / 叶绿素</b> 最敏感的波段是？<span class="tag t-mc">选择</span></h3>
+    <label class="opt"><input type="radio" name="q8" value="0">蓝波段</label>
+    <label class="opt"><input type="radio" name="q8" value="1">红波段</label>
+    <label class="opt"><input type="radio" name="q8" value="2">红边波段</label>
+    <label class="opt"><input type="radio" name="q8" value="3">绿波段</label>
+    <div class="exp"><b>红边</b>（Red Edge，约 700–750nm）是叶绿素吸收陡坡与细胞结构反射陡升的过渡带，对叶片结构/叶绿素含量（即 LAI、叶绿素）极敏感。这也是 GF-6 多出红边 ×2 波段的意义所在。</div>
+  </div>
+
+  <!-- Q9 -->
+  <div class="q" data-type="mc" data-ans="1">
+    <h3><span class="no">9</span>正射校正用什么来消除地形 / 传感器畸变，使像素对齐真实地理坐标？<span class="tag t-mc">选择</span></h3>
+    <label class="opt"><input type="radio" name="q9" value="0">大气程辐射模型（如 6S / DOS）</label>
+    <label class="opt"><input type="radio" name="q9" value="1">RPC + DEM</label>
+    <label class="opt"><input type="radio" name="q9" value="2">NDVI 指数</label>
+    <label class="opt"><input type="radio" name="q9" value="3">辐射定标系数</label>
+    <div class="exp">正射校正属于<b>几何轴</b>，用传感器 RPC（Rational Polynomial Coefficients，有理多项式定向参数）+ <b>DEM</b>（数字高程模型）消地形起伏与传感器姿态带来的几何畸变，把像素投影到真实地理坐标。大气程辐射模型/DOS 是<b>大气校正</b>（辐射轴）用的；NDVI 是派生指数；辐射定标是把 DN 转物理量。</div>
+  </div>
+
+  <!-- Q10 -->
+  <div class="q" data-type="tf" data-ans="1">
+    <h3><span class="no">10</span>判断正误：<b>"L1C 与 L2A 是串联的两次校正——先正射得到 L1C，再大气校正得到 L2A。"</b> 这句话对吗？<span class="tag t-tf">判断</span></h3>
+    <label class="opt"><input type="radio" name="q10" value="0">对，就是先正射后大气的串联关系</label>
+    <label class="opt"><input type="radio" name="q10" value="1">错，两者是两条独立校正轴，L1C 已经做完几何轴（正射）</label>
+    <div class="exp">错。正射校正与大气校正是<b>两条独立轴</b>：几何轴（位置，RPC+DEM）和辐射轴（亮度，TOA→BOA）。真实链路是 <b>L1C（已正射，几何轴完成，但辐射轴停在 TOA）→ 大气校正 → L2A（辐射轴到 BOA）</b>。所以"L1C=先正射得到"的说法把两条轴混成串联了，是常见误区。</div>
+  </div>
+
+  <div class="foot">阶段一概念自测 · 纯概念、无实验 · 解析可随时展开复习</div>
+</div>
+
+<script>
+function grade(){
+  let score=0, total=0, answered=0;
+  document.querySelectorAll('.q').forEach(q=>{
+    const type=q.dataset.type;
+    if(type==='mc'||type==='tf'){
+      total++;
+      const ans=+q.dataset.ans;
+      const picked=q.querySelector('input:checked');
+      q.querySelectorAll('.opt').forEach(o=>{
+        o.classList.remove('correct','wrong','chosen');
+        const v=+o.querySelector('input').value;
+        if(v===ans) o.classList.add('correct');
+        if(picked && +picked.value===v && v!==ans) o.classList.add('wrong');
+        if(picked && +picked.value===v) o.classList.add('chosen');
+      });
+      if(picked){answered++; if(+picked.value===ans) score++;}
+    }
+  });
+  const done=document.getElementById('done');
+  if(answered<total){done.style.display='block';
+    done.style.background='#fff3e0';done.style.borderColor='#ffcc80';done.style.color='#b26a00';
+    done.textContent='还有 '+(total-answered)+' 道选择/判断题未作答，先补全再看分数～';
+    document.getElementById('score').textContent='已答 '+answered+'/'+total;
+    return;}
+  done.style.display='block';
+  done.style.background='#e9f8ef';done.style.borderColor='#b7e4c7';done.style.color='#0f7a3d';
+  done.textContent='🎉 得分 '+score+' / '+total+(score===total?' —— 满分，阶段一概念稳了！':(score>=total*0.8?' —— 不错，薄弱点看解析补一补':(score>=total*0.6?' —— 及格，重点看错题库':' —— 回头翻翻讲解页再战')));
+  document.getElementById('score').innerHTML='最终得分 <b>'+score+'</b> / '+total;
+}
+function revealAll(){document.querySelectorAll('.exp').forEach(e=>e.classList.add('show'));}
+function resetAll(){
+  document.querySelectorAll('input').forEach(i=>{i.checked=false;});
+  document.querySelectorAll('.opt').forEach(o=>o.classList.remove('correct','wrong','chosen'));
+  document.querySelectorAll('.exp').forEach(e=>e.classList.remove('show'));
+  document.getElementById('done').style.display='none';
+  document.getElementById('score').textContent='未作答';
+}
+</script>
+</body>
+</html>

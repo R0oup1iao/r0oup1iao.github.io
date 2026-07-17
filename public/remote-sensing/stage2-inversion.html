@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>阶段二 · 参数反演实战（概念篇）</title>
+<style>
+  :root{
+    --bg:#f7f9fc; --card:#fff; --ink:#1f2933; --sub:#52606d; --line:#e4e7eb;
+    --accent:#1f6feb; --accent2:#0f9d58; --soft:#eef4ff; --warn:#b26a00; --warnbg:#fff3e0;
+    --pur:#7b2fb5; --softpur:#f3e8fd;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    line-height:1.65;padding:28px 16px 64px}
+  .wrap{max-width:900px;margin:0 auto}
+  header{background:linear-gradient(135deg,#0f9d58,#34c77b);color:#fff;border-radius:16px;
+    padding:22px 26px;box-shadow:0 6px 20px rgba(15,157,88,.18)}
+  header h1{margin:0 0 4px;font-size:24px}
+  header p{margin:0;opacity:.92;font-size:14px}
+  h2{font-size:19px;margin:30px 0 12px;padding-left:11px;border-left:4px solid var(--accent2)}
+  h3{font-size:15.5px;margin:18px 0 8px;color:var(--sub)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:16px 20px;margin:14px 0;box-shadow:0 2px 8px rgba(16,24,40,.04)}
+  .note{background:var(--soft);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;
+    padding:13px 16px;margin:14px 0;font-size:14.5px;color:var(--sub)}
+  .note.warn{background:var(--warnbg);border-left-color:var(--warn)}
+  .note b{color:var(--ink)}
+  .svgbox{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:14px;margin:14px 0;text-align:center}
+  .svgbox svg{width:100%;height:auto;max-width:760px}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;margin:10px 0}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:var(--soft);color:var(--accent);font-weight:700}
+  tr:nth-child(even) td{background:#fafcff}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .mini{border:1px solid var(--line);border-radius:11px;padding:12px 14px;background:#fff}
+  .mini .t{font-weight:700;color:var(--accent);font-size:14px;margin-bottom:4px}
+  .mini .d{font-size:13.5px;color:var(--sub)}
+  .tag{font-size:11px;padding:2px 8px;border-radius:6px;font-weight:700;white-space:nowrap}
+  .t-go{background:#e6f4ea;color:#0f7a3d}
+  .t-cpu{background:var(--softpur);color:var(--pur)}
+  .pill{display:inline-block;background:var(--soft);color:var(--accent);border-radius:20px;
+    padding:3px 11px;font-size:12.5px;font-weight:600;margin:2px 3px}
+  .foot{margin-top:26px;font-size:12.5px;color:#9aa5b1;text-align:center}
+  ul{margin:8px 0;padding-left:20px} li{margin:5px 0;font-size:14.5px}
+  code{background:#eef1f5;padding:1px 6px;border-radius:5px;font-size:13px;color:#b3266b}
+  @media(max-width:640px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>阶段二 · 参数反演实战（概念篇）</h1>
+    <p>PROSAIL 物理模型 · 前向/反演范式 · 反演方法谱系 · 轻量深度网络 —— 纯概念预习（出差版·无 GPU 实验）</p>
+  </header>
+
+  <div class="note">
+    📌 <b>本阶段定位</b>：用 <b>PROSAIL 生成仿真数据</b>，训练<b>轻量 1D-CNN / Transformer 回归网络</b>完成"光谱→参数"反演，再用 GIS 工具做精度验证与制图。本页先把<b>物理模型与反演范式</b>讲透；上机（PROSAIL 跑数据、训网络）留到回所后。
+  </div>
+
+  <!-- 1. 核心范式 -->
+  <h2>1. 核心范式：前向模型 vs 反演</h2>
+  <div class="svgbox">
+    <svg viewBox="0 0 760 250" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif">
+      <!-- 前向 -->
+      <rect x="20" y="40" width="150" height="70" rx="10" fill="#eef4ff" stroke="#1f6feb" stroke-width="2"/>
+      <text x="95" y="68" text-anchor="middle" font-size="13" font-weight="700" fill="#1f6feb">生物物理参数</text>
+      <text x="95" y="88" text-anchor="middle" font-size="11" fill="#52606d">LAI, Cab, Cw…</text>
+      <rect x="305" y="40" width="150" height="70" rx="10" fill="#e6f4ea" stroke="#0f9d58" stroke-width="2"/>
+      <text x="380" y="66" text-anchor="middle" font-size="13" font-weight="700" fill="#0f7a3d">PROSAIL</text>
+      <text x="380" y="86" text-anchor="middle" font-size="11" fill="#52606d">前向辐射传输模型</text>
+      <rect x="590" y="40" width="150" height="70" rx="10" fill="#fff3e0" stroke="#b26a00" stroke-width="2"/>
+      <text x="665" y="66" text-anchor="middle" font-size="13" font-weight="700" fill="#b26a00">冠层反射率光谱</text>
+      <text x="665" y="86" text-anchor="middle" font-size="11" fill="#52606d">400–2500 nm</text>
+      <line x1="170" y1="75" x2="300" y2="75" stroke="#1f6feb" stroke-width="2.5" marker-end="url(#ar1)"/>
+      <line x1="455" y1="75" x2="585" y2="75" stroke="#0f9d58" stroke-width="2.5" marker-end="url(#ar2)"/>
+      <text x="237" y="68" text-anchor="middle" font-size="11" fill="#1f6feb">输入</text>
+      <text x="522" y="68" text-anchor="middle" font-size="11" fill="#0f9d58">模拟</text>
+      <!-- 反演 -->
+      <rect x="590" y="150" width="150" height="70" rx="10" fill="#fff3e0" stroke="#b26a00" stroke-width="2"/>
+      <text x="665" y="176" text-anchor="middle" font-size="13" font-weight="700" fill="#b26a00">观测反射率</text>
+      <text x="665" y="196" text-anchor="middle" font-size="11" fill="#52606d">卫星/无人机实测</text>
+      <rect x="305" y="150" width="150" height="70" rx="10" fill="#f3e8fd" stroke="#7b2fb5" stroke-width="2"/>
+      <text x="380" y="178" text-anchor="middle" font-size="13" font-weight="700" fill="#7b2fb5">反演算法</text>
+      <text x="380" y="196" text-anchor="middle" font-size="11" fill="#52606d">LUT / 优化 / 网络</text>
+      <rect x="20" y="150" width="150" height="70" rx="10" fill="#eef4ff" stroke="#1f6feb" stroke-width="2"/>
+      <text x="95" y="178" text-anchor="middle" font-size="13" font-weight="700" fill="#1f6feb">参数估计</text>
+      <text x="95" y="196" text-anchor="middle" font-size="11" fill="#52606d">我们要的结果</text>
+      <line x1="585" y1="185" x2="460" y2="185" stroke="#7b2fb5" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#ar3)"/>
+      <line x1="300" y1="185" x2="175" y2="185" stroke="#7b2fb5" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#ar3)"/>
+      <text x="520" y="178" text-anchor="middle" font-size="11" fill="#7b2fb5">反演</text>
+      <text x="237" y="178" text-anchor="middle" font-size="11" fill="#7b2fb5">反演</text>
+      <text x="380" y="240" text-anchor="middle" font-size="11.5" fill="#9aa5b1">实线=前向(易，物理确定)；虚线=反演(难，病态/多解)</text>
+      <defs>
+        <marker id="ar1" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1f6feb"/></marker>
+        <marker id="ar2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#0f9d58"/></marker>
+        <marker id="ar3" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#7b2fb5"/></marker>
+      </defs>
+    </svg>
+  </div>
+  <div class="note">
+    <b>为什么反演是"难"问题？</b> 前向（参数→光谱）是<b>确定</b>的物理计算；但反演（光谱→参数）是<b>病态/多解</b>的——不同参数组合可能产生相近的光谱，且观测带噪声。所以反演不能"解方程"，只能"最优估计"。这正是机器学习/深度学习登场的地方。
+  </div>
+
+  <!-- 2. PROSAIL -->
+  <h2>2. PROSAIL 是什么</h2>
+  <p style="font-size:14.5px;color:var(--sub)">PROSAIL = <b>PROSPECT</b>（叶片尺度光学模型）+ <b>SAIL / SAILH</b>（冠层二向反射模型）耦合。PROSPECT 算叶片反射/透射率，喂给 SAIL 算整个冠层反射率。</p>
+  <div class="svgbox">
+    <svg viewBox="0 0 760 150" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif">
+      <rect x="30" y="45" width="200" height="60" rx="10" fill="#eef4ff" stroke="#1f6feb" stroke-width="2"/>
+      <text x="130" y="72" text-anchor="middle" font-size="13" font-weight="700" fill="#1f6feb">PROSPECT（叶片）</text>
+      <text x="130" y="92" text-anchor="middle" font-size="11" fill="#52606d">N, Cab, Car, Cbrown, Cw, Cm</text>
+      <rect x="280" y="45" width="200" height="60" rx="10" fill="#e6f4ea" stroke="#0f9d58" stroke-width="2"/>
+      <text x="380" y="72" text-anchor="middle" font-size="13" font-weight="700" fill="#0f7a3d">SAIL / SAILH（冠层）</text>
+      <text x="380" y="92" text-anchor="middle" font-size="11" fill="#52606d">LAI, ALA, hspot, 角度, 土壤</text>
+      <rect x="530" y="45" width="200" height="60" rx="10" fill="#fff3e0" stroke="#b26a00" stroke-width="2"/>
+      <text x="630" y="72" text-anchor="middle" font-size="13" font-weight="700" fill="#b26a00">冠层反射率光谱</text>
+      <text x="630" y="92" text-anchor="middle" font-size="11" fill="#52606d">400–2500 nm</text>
+      <line x1="230" y1="75" x2="275" y2="75" stroke="#1f6feb" stroke-width="2.5" marker-end="url(#b1)"/>
+      <line x1="480" y1="75" x2="525" y2="75" stroke="#0f9d58" stroke-width="2.5" marker-end="url(#b2)"/>
+      <defs>
+        <marker id="b1" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1f6feb"/></marker>
+        <marker id="b2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#0f9d58"/></marker>
+      </defs>
+    </svg>
+  </div>
+
+  <h3>2.1 输入参数清单（反演时通常要估的就是这些）</h3>
+  <div class="grid">
+    <div class="card" style="margin:0">
+      <div class="t" style="font-weight:700;color:var(--accent);margin-bottom:6px">PROSPECT · 叶片生化/结构</div>
+      <table>
+        <tr><th>参数</th><th>含义</th><th>典型范围</th></tr>
+        <tr><td>N</td><td>叶片结构参数</td><td>1.0–2.5</td></tr>
+        <tr><td>Cab</td><td>叶绿素 a+b</td><td>5–80 µg/cm²</td></tr>
+        <tr><td>Car</td><td>类胡萝卜素</td><td>1–20 µg/cm²</td></tr>
+        <tr><td>Cbrown</td><td>褐色素</td><td>0–1</td></tr>
+        <tr><td>Cw</td><td>等效水厚度</td><td>0.005–0.03 cm</td></tr>
+        <tr><td>Cm</td><td>干物质含量</td><td>0.001–0.02 g/cm²</td></tr>
+      </table>
+    </div>
+    <div class="card" style="margin:0">
+      <div class="t" style="font-weight:700;color:var(--accent2);margin-bottom:6px">SAIL · 冠层结构/几何/土壤</div>
+      <table>
+        <tr><th>参数</th><th>含义</th><th>典型范围</th></tr>
+        <tr><td>LAI</td><td>叶面积指数</td><td>0–8（可到10）</td></tr>
+        <tr><td>ALA</td><td>平均叶倾角</td><td>0°–90°（依作物）</td></tr>
+        <tr><td>hspot</td><td>热点参数</td><td>0.25–1</td></tr>
+        <tr><td>psoil</td><td>干/湿土壤因子</td><td>0–1</td></tr>
+        <tr><td>tts/tto/psi</td><td>太阳/观测天顶·相对方位角</td><td>常固定为典型值</td></tr>
+        <tr><td>rsoil</td><td>土壤亮度缩放</td><td>—</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="note warn">⚠️ <b>范围不是死的</b>：上表是常见参考，<b>具体依作物与文献调整</b>。近年研究强调——<b>仿真时的参数采样分布对最终反演精度影响极大</b>（如 SNAP 生物物理量处理器就极其依赖采样分布的设计）。</div>
+
+  <!-- 3. 反演方法谱系 -->
+  <h2>3. 反演方法谱系</h2>
+  <p style="font-size:14.5px;color:var(--sub)">从"物理严格但慢"到"数据驱动但快"，四种主流路线。你（单卡 11GB 显存）的主路线是<b>第四种</b>。</p>
+  <table>
+    <tr><th>方法</th><th>思路</th><th>优点</th><th>缺点</th><th>何时用</th></tr>
+    <tr><td><b>查找表 LUT</b></td><td>大量仿真建"参数→光谱"库，观测光谱找最近邻（代价函数最小）</td><td>无需训练、物理严格、可解释</td><td>库大占存储、精度受采样密度限、逐像元慢</td><td>小区域、基准对比</td></tr>
+    <tr><td><b>优化法</b></td><td>迭代搜参使模拟光谱≈观测（如 Nelder-Mead、遗传算法）</td><td>物理严格、单点精确</td><td>慢、易陷局部最优、大区域不可行</td><td>验证点精修</td></tr>
+    <tr><td><b>机器学习</b><br>RF/SVR/GP/NN</td><td>用仿真数据监督训练"光谱→参数"回归</td><td>推理快、可大区域</td><td>需大量仿真标签；仿真-真实有偏差（domain shift）</td><td>生产级反演</td></tr>
+    <tr style="background:#f0fbf4"><td><b>物理引导<br>深度学习</b><br><span class="tag t-go">你的主路线</span></td><td>1D-CNN / Transformer 学反演映射；可加物理约束或自监督（用未标注影像）</td><td>推理极快、精度高、可端到端</td><td>需设计网络与训练</td><td>大区域、实时、你硬件可行</td></tr>
+  </table>
+  <div class="note">
+    <b>近年代表工作（了解即可，不必现在读）</b>：
+    <span class="pill">SNAP 生物物理量处理器：2 层 NN，每变量一个，PROSAIL 仿真训练</span>
+    <span class="pill">PROSAIL-Net (ISPRS 2024)：1D-CNN 光谱分支 &gt; MLP/LSTM/GRU</span>
+    <span class="pill">IPROSAIL-Net (IEEE TGRS 2024)：按物理过程拆分逆模块，3 万样本精度 &gt;0.99</span>
+    <span class="pill">物理约束自监督 DL (RSE 2024)：把物理模型嵌进网络结构，未标注影像自训练</span>
+  </div>
+
+  <!-- 4. 为什么轻量网络 -->
+  <h2>4. 为什么是轻量 1D-CNN / Transformer</h2>
+  <div class="grid">
+    <div class="mini"><div class="t">输入是"波段向量"</div><div class="d">一条光谱 = 一个 1D 序列（多光谱 8–13 维，高光谱几百维）。1D-CNN 天然适配，参数量小。</div></div>
+    <div class="mini"><div class="t">只做"点回归"</div><div class="d">逐像元/逐样本估参数，不处理整图。显存可控，<b>单卡 11GB 完全够</b>。</div></div>
+    <div class="mini"><div class="t">推理极快</div><div class="d">训好后整景影像反演秒级完成，适合大区域生产。</div></div>
+    <div class="mini"><div class="t">Transformer 备选</div><div class="d">高光谱长序列可用；注意序列长度=波段数，几百维时留意注意力开销。</div></div>
+  </div>
+  <div class="note">💡 <b>参考基线</b>：ESA SNAP 的官方生物物理量处理器用的就是<b>浅层（2 层）神经网络</b>——说明这任务不需要大模型，轻量结构就够好。你的设计应保持"小而精"。</div>
+
+  <!-- 5. 出差可推进 -->
+  <h2>5. 出差也能推进的实操作（关键！）</h2>
+  <div class="note" style="background:var(--softpur);border-left-color:var(--pur)">
+    🚀 <b>PROSAIL 仿真数据生成是纯 CPU / numpy，<u>不需要 GPU</u>！</b> 在笔记本上就能把"数据底座"先搭好，回所后直接训网络。
+  </div>
+  <h3>步骤预览（回所前可先在本地跑通）</h3>
+  <ul>
+    <li><code>pip install prosail</code> —— 本科普级的 Python 库。</li>
+    <li><b>采样参数</b>：用拉丁超立方 / 均匀采样，覆盖上表范围（注意采样分布！）。</li>
+    <li><code>run_prosail(...)</code> → 得到 <b>400–2500 nm 连续光谱</b>。</li>
+    <li><b>重采样到传感器波段</b>：用 GF-6 / Sentinel-2 的<b>光谱响应函数</b>把连续光谱积到各波段，得到"波段向量"。</li>
+    <li>存成 <code>(波段向量, 参数)</code> 配对，作为训练集（目标 10 万条量级，CPU 即可）。</li>
+  </ul>
+  <div class="note">这样你回所时，已有现成仿真训练集；只需在 11GB 显卡上训 1D-CNN，再对真实影像反演即可。</div>
+
+  <!-- 6. 坑 -->
+  <h2>6. 必须提前知道的"坑"</h2>
+  <div class="grid">
+    <div class="mini"><div class="t" style="color:var(--warn)">仿真-真实分布偏移</div><div class="d">仿真假设理想；真实有大气残留、BRDF、混合像元、土壤噪声。直接"仿真训→真实用"会掉点。对策：物理约束/自监督、加噪声增强、少量实测微调。</div></div>
+    <div class="mini"><div class="t" style="color:var(--warn)">参数先验范围</div><div class="d">采样分布直接决定网络泛化。不要拍脑袋，参考同类作物文献与 SNAP 做法。</div></div>
+    <div class="mini"><div class="t" style="color:var(--warn)">红边很重要</div><div class="d">LAI/叶绿素对红边极敏感。反演尽量用<b>含红边</b>的传感器（GF-6、Sentinel-2）。</div></div>
+    <div class="mini"><div class="t" style="color:var(--warn)">角度与土壤耦合</div><div class="d">tts/tto/psi 常固定，但若与影像观测几何差太大则误差大；裸土区 psoil/rsoil 易与植被混淆。</div></div>
+  </div>
+
+  <!-- 7. 检查点 -->
+  <h2>7. 本阶段检查点 / 产出预览</h2>
+  <ul>
+    <li>📓 <b>Jupyter Notebook</b>：PROSAIL 仿真 → 训练 1D-CNN → 对真实影像反演 → 精度（RMSE / R²）。</li>
+    <li>🗺️ <b>QGIS 精度图</b>：加载反演 GeoTIFF + 实测验证点，Point Sampling Tool 提值；PostGIS 用 <code>corr</code> / <code>rmse</code> 算精度，打印布局做散点专题图。</li>
+    <li>✅ <b>理解性检查点</b>：能口述"前向 vs 反演"区别、PROSAIL 两大组成、四种反演路线取舍。</li>
+  </ul>
+
+  <div class="foot">阶段二概念预习 · 图文讲解页 · 配套进度台账见 遥感学习进度.md · 硬件：单卡 11GB 显存环境</div>
+</div>
+</body>
+</html>

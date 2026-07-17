@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>阶段一 · 多光谱数据处理与光谱入门</title>
+<style>
+  :root{
+    --bg:#f7f9fc; --card:#ffffff; --ink:#1f2933; --muted:#5b6b7b;
+    --line:#e3e9f0; --accent:#1f6feb; --accent2:#0f9d58; --warn:#e8830c;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Segoe UI","Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif;
+    line-height:1.6;}
+  .wrap{max-width:920px;margin:0 auto;padding:32px 24px 64px;}
+  header.hero{background:linear-gradient(135deg,#1f6feb,#0f9d58);color:#fff;
+    border-radius:16px;padding:28px 30px;margin-bottom:26px;box-shadow:0 8px 24px rgba(31,111,235,.18);}
+  header.hero h1{margin:0 0 6px;font-size:26px;}
+  header.hero p{margin:0;opacity:.92;font-size:14px;}
+  .badge{display:inline-block;background:rgba(255,255,255,.2);border-radius:20px;
+    padding:3px 12px;font-size:12px;margin-top:10px;}
+  h2{font-size:19px;margin:34px 0 12px;padding-left:12px;border-left:4px solid var(--accent);}
+  h3{font-size:15px;color:var(--muted);margin:18px 0 8px;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:18px 20px;margin:12px 0;box-shadow:0 2px 8px rgba(20,40,80,.04);}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;}
+  .mini{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;}
+  .mini .t{font-weight:700;font-size:15px;}
+  .mini .d{font-size:13px;color:var(--muted);margin-top:4px;}
+  table{border-collapse:collapse;width:100%;font-size:13.5px;margin-top:6px;}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:center;}
+  th{background:#eef4ff;color:#1f3a5f;font-weight:700;}
+  tr:nth-child(even) td{background:#fafcff;}
+  .swatch{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:middle;}
+  .formula{background:#0f1b2d;color:#e6f0ff;font-family:"Consolas",monospace;
+    border-radius:8px;padding:10px 14px;font-size:14px;margin:8px 0;}
+  .tag{display:inline-block;background:#eef4ff;color:#1f6feb;border-radius:6px;
+    padding:2px 8px;font-size:12px;margin:2px 4px 2px 0;}
+  .note{background:#fff7ec;border:1px solid #f3d9b0;border-left:4px solid var(--warn);
+    border-radius:8px;padding:12px 16px;font-size:13.5px;color:#6b4a14;}
+  .check{background:#eafaf0;border:1px solid #b7e8c8;border-left:4px solid var(--accent2);
+    border-radius:8px;padding:12px 16px;font-size:14px;}
+  svg{width:100%;height:auto;display:block;}
+  .foot{margin-top:40px;color:var(--muted);font-size:12.5px;text-align:center;}
+  code{background:#eef1f6;padding:1px 6px;border-radius:4px;font-size:13px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <h1>阶段一 · 多光谱数据处理与光谱入门</h1>
+    <p>国产高分产品体系 · 波段光谱 · 大气/正射校正 · 植被指数 —— 概念预习</p>
+    <span class="badge">2026-07-17 · 第 1 次 session · 图文讲解页</span>
+  </header>
+
+  <div class="note">
+    📌 <b>说明</b>：本页为<b>纯概念预习</b>，先把阶段一的"硬知识"记牢；上机实操步骤仅列流程、暂不执行。
+    配套进度台账见 <code>遥感学习进度.md</code>。
+  </div>
+
+  <h2>0. 先认缩写（WFV / PMS / AHSI / LAI …）</h2>
+  <table>
+    <tr><th>缩写</th><th>全称</th><th>含义</th></tr>
+    <tr><td>WFV</td><td>Wide Field of View</td><td>宽幅/宽视场相机（GF-1/6 主载荷，16 m 大幅宽普查）</td></tr>
+    <tr><td>PMS</td><td>Panchromatic &amp; Multispectral Sensor</td><td>全色+多光谱传感器（GF-2，0.8 m 全色 / 3.2–4 m 多光谱）</td></tr>
+    <tr><td>AHSI</td><td>Advanced HyperSpectral Imager</td><td>高光谱相机（GF-5，百级波段，对应"高光谱测绘"）</td></tr>
+    <tr><td>LAI</td><td>Leaf Area Index</td><td>叶面积指数（叶片总面积/土地面积），植被核心参数，红边敏感</td></tr>
+    <tr><td>TOA</td><td>Top Of Atmosphere</td><td>大气层顶反射率——L1C 所处状态（还带大气）</td></tr>
+    <tr><td>BOA</td><td>Bottom Of Atmosphere</td><td>地表反射率——L2A 目标状态（已去大气）</td></tr>
+    <tr><td>DN</td><td>Digital Number</td><td>原始灰度计数，未定标，不是反射率</td></tr>
+    <tr><td>RE</td><td>Red Edge</td><td>红边（690–770 nm 植被反射率陡升段）</td></tr>
+  </table>
+
+  <h2>1. 国产高分产品体系（先认门）</h2>
+  <div class="grid">
+    <div class="mini"><div class="t">GF-1</div><div class="d">WFV 宽幅，4 波段，16 m。与 GF-6 组网重访 2 天，高频普查主力。</div></div>
+    <div class="mini"><div class="t">GF-2</div><div class="d">PMS，4 波段，3.2–4 m（全色 0.8 m）。亚米级精细调查。</div></div>
+    <div class="mini"><div class="t">GF-6 ★</div><div class="d">WFV 宽幅，<b>8 波段</b>（含红边×2、黄、紫），16 m。农林生态 + 参数反演关键。</div></div>
+    <div class="mini"><div class="t">GF-5</div><div class="d">高光谱 AHSI，百级波段，30 m。偏"高光谱测绘"方向。</div></div>
+  </div>
+  <p style="font-size:13.5px;color:var(--muted)">
+    练习用<b>公开替身</b>：Sentinel-2 L2A（已大气校正，含红边）、PRISMA（高光谱）。GF 数据后续从资源中心获取。
+  </p>
+
+  <h2>2. 波段光谱：GF-6 的 8 个波段在哪（阶段一检查点）</h2>
+  <p style="font-size:13.5px;color:var(--muted)">
+    横轴为波长（400–900 nm），每个色块是 GF-6 WFV 的一个波段。重点看 <b>红边(RE1/RE2)</b> 与 <b>黄/紫</b>——
+    这是 GF-6 比 GF-1（仅 4 波段）多出来的、对参数反演最有用的一段。
+  </p>
+
+  <div class="card">
+    <svg viewBox="0 0 680 190" role="img" aria-label="GF-6 波段光谱分布图">
+      <!-- axis -->
+      <line x1="60" y1="70" x2="615" y2="70" stroke="#c4cedb" stroke-width="2"/>
+      <!-- ticks -->
+      <g font-size="11" fill="#5b6b7b" text-anchor="middle">
+        <line x1="60" y1="70" x2="60" y2="78" stroke="#c4cedb"/><text x="60" y="92">400</text>
+        <line x1="194" y1="70" x2="194" y2="78" stroke="#c4cedb"/><text x="194" y="92">520</text>
+        <line x1="318" y1="70" x2="318" y2="78" stroke="#c4cedb"/><text x="318" y="92">630</text>
+        <line x1="475" y1="70" x2="475" y2="78" stroke="#c4cedb"/><text x="475" y="92">770</text>
+        <line x1="609" y1="70" x2="609" y2="78" stroke="#c4cedb"/><text x="609" y="92">890</text>
+      </g>
+      <!-- bands: x = 60 + (nm-400)*1.12 -->
+      <g font-size="11" font-weight="700" text-anchor="middle">
+        <rect x="60"  y="40" width="56"  height="30" rx="4" fill="#6a4c93"/><text x="88"  y="59" fill="#fff">紫</text>
+        <rect x="116" y="40" width="78"  height="30" rx="4" fill="#2a6fdb"/><text x="155" y="59" fill="#fff">蓝</text>
+        <rect x="194" y="40" width="78"  height="30" rx="4" fill="#2ca02c"/><text x="233" y="59" fill="#fff">绿</text>
+        <rect x="272" y="40" width="45"  height="30" rx="4" fill="#ffd23f"/><text x="295" y="59" fill="#333">黄</text>
+        <rect x="318" y="40" width="68"  height="30" rx="4" fill="#d62728"/><text x="352" y="59" fill="#fff">红</text>
+        <rect x="384" y="40" width="45"  height="30" rx="4" fill="#ff8c00"/><text x="407" y="59" fill="#fff">RE1</text>
+        <rect x="429" y="40" width="45"  height="30" rx="4" fill="#ff4500"/><text x="452" y="59" fill="#fff">RE2</text>
+        <rect x="474" y="40" width="135" height="30" rx="4" fill="#6b1f1f"/><text x="542" y="59" fill="#fff">近红外</text>
+      </g>
+      <text x="340" y="108" font-size="11.5" fill="#5b6b7b" text-anchor="middle">波长 (nm)</text>
+      <text x="540" y="150" font-size="11" fill="#e8830c" text-anchor="middle">← 红边段：LAI / 叶绿素 / 生物量最敏感 →</text>
+    </svg>
+  </div>
+
+  <h3>GF-6 WFV 8 波段中心波长（背下来）</h3>
+  <table>
+    <tr><th>波段</th><th>名称</th><th>范围 (nm)</th><th>中心 (nm)</th><th>关键用途</th></tr>
+    <tr><td>B1</td><td><span class="swatch" style="background:#6a4c93"></span>紫</td><td>400–450</td><td>425</td><td>大气 / 水体</td></tr>
+    <tr><td>B2</td><td><span class="swatch" style="background:#2a6fdb"></span>蓝</td><td>450–520</td><td>485</td><td>水体、大气</td></tr>
+    <tr><td>B3</td><td><span class="swatch" style="background:#2ca02c"></span>绿</td><td>520–590</td><td>555</td><td>植被活力</td></tr>
+    <tr><td>B4</td><td><span class="swatch" style="background:#ffd23f"></span>黄</td><td>590–630</td><td>610</td><td>植被胁迫</td></tr>
+    <tr><td>B5</td><td><span class="swatch" style="background:#d62728"></span>红</td><td>630–690</td><td>660</td><td>叶绿素吸收</td></tr>
+    <tr><td>B6</td><td><span class="swatch" style="background:#ff8c00"></span>红边1</td><td>690–730</td><td>710</td><td>LAI / 生物量</td></tr>
+    <tr><td>B7</td><td><span class="swatch" style="background:#ff4500"></span>红边2</td><td>730–770</td><td>750</td><td>LAI / 生物量</td></tr>
+    <tr><td>B8</td><td><span class="swatch" style="background:#6b1f1f"></span>近红外</td><td>770–890</td><td>830</td><td>生物量、水分</td></tr>
+  </table>
+  <p style="font-size:13px;color:var(--muted)">
+    对照 GF-1 / GF-2：都只有 蓝(483)/绿(554)/红(657)/近红外(824) 4 个波段。
+    <b>GF-6 多出的红边×2 是参数反演的"杀手锏"</b>——红边对叶绿素/LAI 极敏感。
+  </p>
+
+  <h2>3. 必做校正：为什么不能直接用原始影像</h2>
+  <p style="font-size:13.5px;color:var(--muted)">
+    两类校正是<b>两条独立的轴</b>：一条管"位置准不准"（几何），一条管"亮度对不对"（辐射）。别混成一个串联步骤。
+  </p>
+  <div class="grid">
+    <div class="mini"><div class="t">几何轴 · 正射校正</div><div class="d">用 <b>RPC + DEM</b> 消除地形/传感器畸变，让像素对齐真实坐标。→ 解决"位置准不准"。</div></div>
+    <div class="mini"><div class="t">辐射轴 · 大气校正</div><div class="d">去掉大气程辐射（气溶胶/水汽散射），把 <b>TOA</b> 转成 <b>BOA</b> 地表反射率。→ 解决"亮度对不对"。</div></div>
+  </div>
+
+  <div class="card">
+    <svg viewBox="0 0 680 215" role="img" aria-label="产品级别与两条校正轴关系图">
+      <defs>
+        <marker id="ar2" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+          <path d="M0,0 L7,3 L0,6 Z" fill="#7c8aa0"/>
+        </marker>
+      </defs>
+      <text x="22" y="110" font-size="12" fill="#5b6b7b" text-anchor="middle" transform="rotate(-90 22 110)">辐射轴：亮度对不对 ↑</text>
+      <text x="350" y="208" font-size="12" fill="#5b6b7b" text-anchor="middle">几何轴：位置准不准 →</text>
+
+      <rect x="110" y="125" width="200" height="56" rx="8" fill="#f1f5f9" stroke="#94a3b8"/>
+      <text x="210" y="150" font-size="12.5" text-anchor="middle" fill="#1f2933">原始影像</text>
+      <text x="210" y="168" font-size="11" text-anchor="middle" fill="#5b6b7b">未正射 · DN / TOA</text>
+
+      <rect x="400" y="125" width="200" height="56" rx="8" fill="#eef4ff" stroke="#1f6feb"/>
+      <text x="500" y="150" font-size="12.5" text-anchor="middle" fill="#1f2933">L1C</text>
+      <text x="500" y="168" font-size="11" text-anchor="middle" fill="#5b6b7b">已正射 · TOA（带大气）</text>
+
+      <rect x="400" y="45" width="200" height="56" rx="8" fill="#eafaf0" stroke="#0f9d58"/>
+      <text x="500" y="70" font-size="12.5" text-anchor="middle" fill="#1f2933">L2A</text>
+      <text x="500" y="88" font-size="11" text-anchor="middle" fill="#5b6b7b">已正射 · BOA（地表反射率）</text>
+
+      <line x1="312" y1="153" x2="396" y2="153" stroke="#1f6feb" stroke-width="2" marker-end="url(#ar2)"/>
+      <text x="354" y="144" font-size="10.5" fill="#1f6feb" text-anchor="middle">正射校正</text>
+      <line x1="500" y1="123" x2="500" y2="103" stroke="#0f9d58" stroke-width="2" marker-end="url(#ar2)"/>
+      <text x="548" y="116" font-size="10.5" fill="#0f9d58" text-anchor="middle">大气校正</text>
+    </svg>
+  </div>
+
+  <h3>所以 L1C / L2A 到底是什么关系？</h3>
+  <div class="grid">
+    <div class="mini"><div class="t">L1C</div><div class="d">几何轴已做完（已正射、已配准到地图），辐射轴停在 <b>TOA（大气层顶）</b>——<b>还带大气影响</b>。不能直接做定量。</div></div>
+    <div class="mini"><div class="t">L2A</div><div class="d">在 L1C 基础上再做<b>大气校正</b>，辐射轴到 <b>BOA（地表反射率）</b>。这是分析用的"预处理后"产品。</div></div>
+  </div>
+  <div class="note">
+    ✅ 你的理解对了一半：L1C 是拿到的最常见产品，L2A 是预处理后可直接分析的产品。
+    但要修正一点：<b>正射校正通常已经在 L1C 里做完了</b>，不是"L1C→正射→大气→L2A"的串联。
+    准确说法是 <b>L1C（已正射，TOA）→ 大气校正 → L2A（BOA）</b>。所以拿到 L1C 后一般只需补大气校正；直接下 Sentinel-2 L2A 则连这步都省了。
+  </div>
+
+  <h3>3.1 产品级别全景：L0 → L4，以及 A/B/C 子级</h3>
+  <p style="font-size:13.5px;color:var(--muted)">
+    命名逻辑：<b>数字</b>=处理阶段（0 原始 → 1 辐射/几何 → 2 地表参数 → 3 格网合成 → 4 模型）；
+    <b>字母</b>=同阶段内精细度递增（A&lt;B&lt;C），<b>T</b>=地形精校正（Landsat）。子级命名各机构不完全统一。
+  </p>
+  <table>
+    <tr><th>级别</th><th>全称 / 含义</th><th>关键处理</th><th>典型产物</th></tr>
+    <tr><td>L0</td><td>Level 0 · 原始数据</td><td>仅解调、去格式</td><td>原始码流（不可用）</td></tr>
+    <tr><td>L1A</td><td>Level 1A</td><td>定标系数算好并附上（<b>未应用</b>）</td><td>带定标信息的原始</td></tr>
+    <tr><td>L1B</td><td>Level 1B</td><td>辐射定标到物理量</td><td>辐射亮度</td></tr>
+    <tr><td>L1C</td><td>Level 1C</td><td>L1B 正射 + 重采样到指定网格</td><td>TOA 反射率（已配准）</td></tr>
+    <tr><td>L2A</td><td>Level 2A</td><td>大气校正 → 地表反射率 (BOA)</td><td>地表反射率</td></tr>
+    <tr><td>L2B</td><td>Level 2B</td><td>反演生物物理/地球物理参数</td><td>LAI、叶绿素、SST…</td></tr>
+    <tr><td>L3</td><td>Level 3</td><td>格网化 / 时序合成</td><td>8 天合成、全球镶嵌</td></tr>
+    <tr><td>L4</td><td>Level 4</td><td>模型 / 同化 / 分析</td><td>碳通量、气候产品</td></tr>
+  </table>
+  <p style="font-size:13.5px;color:var(--muted)">
+    子级链示例：<code>L1A → L1B → L1C</code>（定标信息附上 → 辐射定标 → 正射网格）；
+    <code>L2A → L2B</code>（地表反射率 → 生物物理参数）。<b>L2C 不是通用标准</b>，机构可自定义但 CEOS/NASA 未规定。
+  </p>
+  <div class="note">
+    ⚠️ <b>命名以具体传感器文档为准</b>：国际惯例（Sentinel-2 / GF-1·2·6 光学）下 L2 = 大气校正后的地表反射率；
+    但<b>国产高分体系级别命名略有差异</b>——例如 <b>GF-5 高光谱(AHSI) 的 L2 是"几何校正后的辐射亮度"，并非地表反射率</b>。
+    下载任何 GF 数据前，务必先看该卫星的产品说明，别默认"L2 就是地表反射率"。
+  </div>
+
+  <h2>4. 常用植被 / 地物指数</h2>
+  <div class="formula">NDVI = (NIR − Red) / (NIR + Red)　　范围 [−1,1]，植被越高茂密越接近 1</div>
+  <div class="formula">EVI  = 2.5 × (NIR − Red) / (NIR + 6·Red − 7.5·Blue + 1)　　抑制大气/土壤背景</div>
+  <div class="formula">NDRE = (NIR − RE) / (NIR + RE)　　依赖 GF-6 红边波段，对叶绿素更敏感</div>
+  <p style="font-size:13.5px;color:var(--muted)">
+    这些指数就是阶段二"参数反演"要回归的目标（LAI/叶绿素）的<b>朴素代理</b>；深度学习反演本质是学一个比指数更准的映射。
+  </p>
+
+  <h2>5. QGIS 处理流水线（上机时照此走）</h2>
+  <div class="card">
+    <svg viewBox="0 0 680 140" role="img" aria-label="QGIS 处理流水线">
+      <defs>
+        <marker id="ar" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+          <path d="M0,0 L7,3 L0,6 Z" fill="#94a3b8"/>
+        </marker>
+      </defs>
+      <g font-size="11.5" text-anchor="middle" fill="#1f2933">
+        <rect x="6"   y="50" width="92" height="40" rx="8" fill="#eef4ff" stroke="#1f6feb"/><text x="52"  y="68">原始影像</text><text x="52" y="83" fill="#5b6b7b" font-size="10">L1C / DN</text>
+        <rect x="128" y="50" width="92" height="40" rx="8" fill="#eafaf0" stroke="#0f9d58"/><text x="174" y="68">大气校正</text><text x="174" y="83" fill="#5b6b7b" font-size="10">SCP / DOS</text>
+        <rect x="250" y="50" width="92" height="40" rx="8" fill="#eef4ff" stroke="#1f6feb"/><text x="296" y="68">正射校正</text><text x="296" y="83" fill="#5b6b7b" font-size="10">RPC + DEM</text>
+        <rect x="372" y="50" width="92" height="40" rx="8" fill="#fff7ec" stroke="#e8830c"/><text x="418" y="68">光谱提取</text><text x="418" y="83" fill="#5b6b7b" font-size="10">Point Sampling</text>
+        <rect x="494" y="50" width="92" height="40" rx="8" fill="#eef4ff" stroke="#1f6feb"/><text x="540" y="68">PostGIS</text><text x="540" y="83" fill="#5b6b7b" font-size="10">指数/精度</text>
+        <rect x="616" y="50" width="58" height="40" rx="8" fill="#eafaf0" stroke="#0f9d58"/><text x="645" y="68">专题图</text>
+      </g>
+      <g stroke="#94a3b8" stroke-width="2" marker-end="url(#ar)">
+        <line x1="98"  y1="70" x2="126" y2="70"/>
+        <line x1="220" y1="70" x2="248" y2="70"/>
+        <line x1="342" y1="70" x2="370" y2="70"/>
+        <line x1="464" y1="70" x2="492" y2="70"/>
+        <line x1="586" y1="70" x2="614" y2="70"/>
+      </g>
+    </svg>
+  </div>
+  <p style="font-size:13px;color:var(--muted)">
+    全程 QGIS + PostGIS，<b>不写 GDAL 命令行</b>。凡是矢量/属性/精度统计，直接 PostGIS 用 SQL 算
+    （<code>UPDATE pts SET ndvi=(b8-b4)/(b8+b4)</code>、<code>SELECT corr(pred,obs)...</code>）。
+  </p>
+
+  <h2>6. 今日检查点 & 下一步</h2>
+  <div class="check">
+    ✅ <b>阶段一检查点（概念部分）</b>：能脱口而出 GF-6 各波段中心波长（紫425/蓝485/绿555/黄610/红660/RE1 710/RE2 750/NIR 830）。
+    待上机实操验证：QGIS 工程 + PostGIS 光谱属性表。
+  </div>
+  <h3>下次可上机时做</h3>
+  <p>
+    <span class="tag">加载 Sentinel-2 L2A</span>
+    <span class="tag">Point Sampling Tool 提取光谱</span>
+    <span class="tag">导入 PostGIS 算 NDVI</span>
+    <span class="tag">整理数据获取清单</span>
+    <span class="tag">确认 GF 数据获取渠道</span>
+  </p>
+  <div class="note" style="margin-top:14px">
+    💡 <b>暂时无法上机时也能推进的</b>：把上面的 GF-6 波段表存进手机/笔记，碎片时间过一遍；顺手列一份「数据获取入口」清单（Sentinel-2 Copernicus、PRISMA ASI、国内资源中心）。
+  </div>
+
+  <div class="foot">
+    本页为阶段一概念预习的可视化讲解 · 面向单卡 11GB 显存环境（训练/推理须显存友好）
+  </div>
+
+</div>
+</body>
+</html>
